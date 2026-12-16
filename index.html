@@ -2,67 +2,118 @@
 <html lang="ka">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Autonomous Agent</title>
+<meta name="theme-color" content="#0b1220">
+<title>Autonomous Agent v0.6</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc3;--accent:#66d9a8;--text:#eef4ff}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc3;--accent:#66d9a8;--text:#eef4ff;--warn:#f5c66b;--bad:#ff8585}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
-main{max-width:850px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{max-width:900px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:27px;margin:0}.sub{color:var(--muted);margin:5px 0 22px;font-size:14px}
 .pill{border:1px solid #28654f;color:var(--accent);padding:6px 10px;border-radius:30px;font-size:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0}
-label{display:block;font-weight:650;margin-bottom:9px}textarea,input{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:13px;font:inherit}
-textarea{min-height:90px;resize:vertical}button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--accent);color:#082016}
+label{display:block;font-weight:650;margin-bottom:9px}textarea{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:13px;font:inherit;min-height:112px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--accent);color:#082016}
 button.secondary{background:#26364f;color:var(--text)}button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hint,.muted{color:var(--muted);font-size:13px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0b1424;border:1px solid var(--line);padding:12px;border-radius:11px}.stat b{font-size:22px;display:block}.stat span{color:var(--muted);font-size:12px}
 .job{border-top:1px solid var(--line);padding:13px 0}.job:first-child{border:0}.jobhead{display:flex;justify-content:space-between;gap:8px}.status{font-size:12px;color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d3e8;font:13px ui-monospace,monospace;margin:8px 0 0}
-footer{color:var(--muted);font-size:12px;margin-top:20px}
+.step{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.step:first-child{border:0}.num{color:var(--accent);font-weight:700}.tag{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 7px;color:var(--muted);white-space:nowrap}
+.note{background:#0b1424;border-radius:10px;padding:11px;margin-top:9px;color:var(--muted);font-size:13px}
+footer{color:var(--muted);font-size:12px;margin-top:20px;line-height:1.6}
 @media(max-width:500px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 </style></head>
 <body><main>
-<div class="top"><h1>Autonomous Agent</h1><span class="pill">Browser prototype · v0.5</span></div>
-<p class="sub">დავალებების პატარა სამუშაო გარემო. მუშაობს პირდაპირ ამ ბრაუზერში.</p>
+<div class="top"><h1>Autonomous Agent</h1><span class="pill">v0.6 · Plan / Execute / Verify</span></div>
+<p class="sub">დავალების დაყოფა ნაბიჯებად, უსაფრთხო შესრულება და შედეგის გადამოწმება.</p>
 <section class="card"><div class="stats">
 <div class="stat"><b id="total">0</b><span>სულ დავალება</span></div>
-<div class="stat"><b id="done">0</b><span>შესრულებული</span></div>
+<div class="stat"><b id="done">0</b><span>წარმატებული</span></div>
 <div class="stat"><b id="failed">0</b><span>შეცდომა</span></div>
 </div></section>
 <section class="card">
-<label for="task">ახალი დავალება</label>
-<textarea id="task" placeholder="მაგალითად: calculate: 125*1.18&#10;ან: note: ჩემი პირველი ჩანაწერი"></textarea>
-<div class="actions"><button id="run">შესრულება</button><button class="secondary" id="clear">ისტორიის გასუფთავება</button></div>
-<p class="hint">მხარდაჭერილი ბრძანებები: <b>calculate: 125*1.18</b>, <b>note: ტექსტი</b>, <b>list notes</b>. ეს ვერსია მუშაობს ლოკალურად და არ უკავშირდება LLM-ს.</p>
+<label for="task">დავალება (თითო ნაბიჯი ახალ ხაზზე)</label>
+<textarea id="task" placeholder="calculate: 125*1.18&#10;note: პირველი გამოთვლა დასრულდა&#10;list notes"></textarea>
+<div class="actions"><button id="plan">გეგმის შედგენა</button><button id="run" disabled>გეგმის შესრულება</button><button class="secondary" id="export">ისტორიის ჩამოტვირთვა</button></div>
+<div id="planbox" class="note">შეიყვანე დავალება და დააჭირე „გეგმის შედგენა“.</div>
+<p class="hint">ბრძანებები: <b>calculate: 125*1.18</b>, <b>note: ტექსტი</b>, <b>list notes</b>. მრავალნაბიჯიანი დავალებისთვის თითო ბრძანება ცალკე ხაზზე დაწერე.</p>
 </section>
-<section class="card"><label>დავალებების ისტორია</label><div id="jobs" class="muted">ჯერ დავალებები არ არის.</div></section>
-<footer>შენიშვნა: მონაცემები ინახება ამ მოწყობილობის ბრაუზერის localStorage-ში. სხვა მოწყობილობაზე ავტომატურად არ სინქრონდება.</footer>
+<section class="card"><label>დავალებების ისტორია</label><div id="jobs" class="muted">ჯერ დავალებები არ არის.</div><div class="actions"><button class="secondary" id="clear">ისტორიისა და ჩანაწერების გასუფთავება</button></div></section>
+<footer>
+<b>შეზღუდვები:</b> ეს არის ლოკალური, წესებზე დაფუძნებული აგენტი. ის LLM-ს ან ინტერნეტს არ იყენებს, კოდი არ ქმნის და გარე სისტემებში өөр ცვლილება არ ახდენს. მონაცემები ინახება ამ ბრაუზერის localStorage-ში. გეგმა ყოველთვის გაჩვენებს, რას აპირებს შესრულებამდე.
+</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let jobs=load('agent_jobs',[]),notes=load('agent_notes',[]);
-function save(){localStorage.setItem('agent_jobs',JSON.stringify(jobs));localStorage.setItem('agent_notes',JSON.stringify(notes));render()}
-function calc(s){
- let t=s.replace(/\s+/g,'');let i=0;
+let jobs=load('agent_jobs_v06',[]),notes=load('agent_notes_v06',[]),pending=[];
+function persist(){localStorage.setItem('agent_jobs_v06',JSON.stringify(jobs));localStorage.setItem('agent_notes_v06',JSON.stringify(notes));render()}
+function calc(source){
+ const t=source.replace(/\s+/g,'');let i=0,nodes=0;
  function expr(){let v=term();while(t[i]==='+'||t[i]==='-'){let op=t[i++],b=term();v=op==='+'?v+b:v-b}return v}
- function term(){let v=factor();while(t[i]==='*'||t[i]==='/'){let op=t[i++],b=factor();if(op==='/'&&b===0)throw Error('ნულზე გაყოფა არ შეიძლება');v=op==='*'?v*b:v/b}return v}
- function factor(){if(t[i]==='+'){i++;return factor()}if(t[i]==='-'){i++;return -factor()}if(t[i]==='('){i++;let v=expr();if(t[i++]!==')')throw Error('ფრჩხილები არასწორია');return v}let start=i;while(/[0-9.]/.test(t[i]||''))i++;if(start===i)throw Error('გამოსახულება არასწორია');let n=Number(t.slice(start,i));if(!Number.isFinite(n))throw Error('რიცხვი არასწორია');return n}
- const v=expr();if(i!==t.length||!Number.isFinite(v))throw Error('გამოსახულება ვერ დამუშავდა');return String(Number(v.toPrecision(12)))
+ function term(){let v=power();while(t[i]==='*'||t[i]==='/'){let op=t[i++],b=power();if(op==='/'&&b===0)throw Error('ნულზე გაყოფა არ შეიძლება');v=op==='*'?v*b:v/b}return v}
+ function power(){let v=factor();if(t[i]==='^'){i++;let b=power();if(Math.abs(b)>10)throw Error('ხარისხის მაჩვენებელი მაქსიმუმ 10-ია');v=Math.pow(v,b)}return v}
+ function factor(){if(++nodes>100)throw Error('გამოსახულება ზედმეტად რთულია');if(t[i]==='+'){i++;return factor()}if(t[i]==='-'){i++;return -factor()}if(t[i]==='('){i++;let v=expr();if(t[i++]!==')')throw Error('ფრჩხილები არასწორია');return v}let start=i,dots=0;while(/[0-9.]/.test(t[i]||'')){if(t[i]==='.')dots++;i++}if(start===i||dots>1)throw Error('რიცხვი არასწორია');return Number(t.slice(start,i))}
+ const v=expr();if(i!==t.length||!Number.isFinite(v)||Math.abs(v)>1e100)throw Error('გამოსახულება ვერ დამუშავდა ან შედეგი დიაპაზონს სცდება');return String(Number(v.toPrecision(12)))
 }
-function execute(task){
- let s=task.trim(),m;
- if((m=s.match(/^(calculate|გამოთვალე)\s*:\s*(.{1,120})$/i)))return 'შედეგი: '+calc(m[2]);
- if((m=s.match(/^(note|ჩანაწერი)\s*:\s*(.{1,12000})$/is))){notes.push(m[2]);return 'ჩანაწერი შენახულია.'}
- if(/^list notes$/i.test(s)||s==='ჩანაწერების სია')return notes.length?notes.map((n,i)=>(i+1)+'. '+n).join('\n'):'ჩანაწერები ჯერ არ არის.';
- throw Error('ბრძანება მხარდაჭერილი არ არის. იხილე ინსტრუქცია ქვემოთ.')
+function makePlan(raw){
+ const lines=raw.split(/\n|;/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length)throw Error('დავალება ცარიელია.');
+ if(lines.length>12)throw Error('ერთ გეგმაში მაქსიმუმ 12 ნაბიჯია.');
+ return lines.map((line,index)=>{
+  let m;
+  if((m=line.match(/^(?:calculate|გამოთვალე)\s*:\s*(.{1,120})$/i)))return {line,tool:'კალკულატორი',kind:'calculate',arg:m[1]};
+  if((m=line.match(/^(?:note|ჩანაწერი)\s*:\s*(.{1,12000})$/is)))return {line,tool:'ჩანაწერის შენახვა',kind:'note',arg:m[1]};
+  if(/^(?:list notes|ჩანაწერების სია)$/i.test(line))return {line,tool:'ჩანაწერების სია',kind:'list'};
+  throw Error('ნაბიჯი '+(index+1)+' გაუგებარია: '+line);
+ });
+}
+function verify(step,out){
+ if(step.kind==='calculate')return /^შედეგი: -?[0-9.e+]+$/i.test(out);
+ if(step.kind==='note')return notes.length>0&&notes[notes.length-1]===step.arg;
+ return typeof out==='string';
+}
+function runPlan(){
+ if(!pending.length)return;
+ const results=[];let all=true;
+ for(let i=0;i<pending.length;i++){
+  const s=pending[i];let output='',ok=false;
+  try{
+   if(s.kind==='calculate')output='შედეგი: '+calc(s.arg);
+   else if(s.kind==='note'){notes.push(s.arg);output='ჩანაწერი შენახულია.'}
+   else output=notes.length?notes.map((n,j)=>(j+1)+'. '+n).join('\n'):'ჩანაწერები ჯერ არ არის.';
+   ok=verify(s,output);
+   if(!ok)throw Error('შედეგის გადამოწმება ვერ მოხერხდა');
+  }catch(e){output='შეცდომა: '+e.message;ok=false;all=false}
+  results.push({step:i+1,command:s.line,tool:s.tool,status:ok?'შესრულდა':'შეცდომა',output,verified:ok});
+  if(!ok)break;
+ }
+ jobs.push({task:pending.map(s=>s.line).join('\n'),status:all&&results.length===pending.length?'შესრულდა':'შეცდომა',output:results.map(r=>'ნაბიჯი '+r.step+' ['+r.status+'] '+r.output).join('\n'),results,created:new Date().toISOString()});
+ pending=[];$('run').disabled=true;$('plan').disabled=false;$('planbox').textContent='შესრულება დასრულდა. იხილე შედეგი ისტორიაში.';persist();
 }
 function render(){
  $('total').textContent=jobs.length;$('done').textContent=jobs.filter(j=>j.status==='შესრულდა').length;$('failed').textContent=jobs.filter(j=>j.status==='შეცდომა').length;
- $('jobs').innerHTML=jobs.length?jobs.slice().reverse().map(j=>'<div class="job"><div class="jobhead"><strong></strong><span class="status"></span></div><pre></pre></div>').join(''):'ჯერ დავალებები არ არის.';
- const nodes=$('jobs').querySelectorAll('.job');jobs.slice().reverse().forEach((j,i)=>{nodes[i].querySelector('strong').textContent=j.task;nodes[i].querySelector('.status').textContent=j.status;nodes[i].querySelector('pre').textContent=j.output});
+ const box=$('jobs');box.innerHTML='';
+ if(!jobs.length){box.textContent='ჯერ დავალებები არ არის.';return}
+ jobs.slice().reverse().forEach(j=>{
+  const wrap=document.createElement('div');wrap.className='job';
+  const head=document.createElement('div');head.className='jobhead';
+  const title=document.createElement('strong');title.textContent=j.task;
+  const status=document.createElement('span');status.className='status';status.textContent=j.status;
+  const pre=document.createElement('pre');pre.textContent=j.output;
+  head.append(title,status);wrap.append(head,pre);
+  if(j.results){j.results.forEach(r=>{const line=document.createElement('div');line.className='step';line.textContent='ნაბიჯი '+r.step+': '+r.tool+' · '+(r.verified?'შემოწმებულია':'ვერ დადასტურდა');wrap.append(line)})}
+  box.append(wrap);
+ });
 }
-$('run').addEventListener('click',()=>{const task=$('task').value.trim();if(!task)return;let j={task,status:'შერჩეული',output:''};try{j.output=execute(task);j.status='შესრულდა'}catch(e){j.output=e.message;j.status='შეცდომა'}jobs.push(j);$('task').value='';save()});
-$('clear').addEventListener('click',()=>{if(confirm('გავასუფთავო დავალებების ისტორია და ჩანაწერები?')){jobs=[];notes=[];save()}});
+$('plan').addEventListener('click',()=>{
+ try{
+  pending=makePlan($('task').value);const box=$('planbox');box.innerHTML='';
+  pending.forEach((s,i)=>{const row=document.createElement('div');row.className='step';const n=document.createElement('span');n.className='num';n.textContent=(i+1)+'.';const d=document.createElement('span');d.textContent=s.tool+' — '+s.line;row.append(n,d);box.append(row)});
+  $('run').disabled=false;$('plan').disabled=true;
+ }catch(e){pending=[];$('run').disabled=true;$('planbox').textContent=e.message}
+});
+$('run').addEventListener('click',runPlan);
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({jobs,notes},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='agent-history.json';a.click();URL.revokeObjectURL(url)});
+$('clear').addEventListener('click',()=>{if(confirm('გავასუფთავო ისტორია და ჩანაწერები?')){jobs=[];notes=[];persist()}});
 render();
 </script></body></html>
-<!-- Trigger Pages deployment after repository Pages settings were enabled. -->
