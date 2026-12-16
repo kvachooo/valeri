@@ -33,7 +33,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px;line-height:1.6}
 <section class="card">
 <label>AI კავშირის პარამეტრები</label>
 <input id="apiBase" type="url" placeholder="API Base URL, მაგ. https://api.openai.com/v1" value="https://api.openai.com/v1" style="width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;margin-bottom:9px">
-<input id="model" type="text" placeholder="Model ID, მაგ. gpt-4.1-mini" style="width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;margin-bottom:9px">
+<input id="model" type="text" value="gpt-4.1-mini" placeholder="Model ID, მაგ. gpt-4.1-mini" style="width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;margin-bottom:9px">
 <input id="apiKey" type="password" autocomplete="off" placeholder="API key (მხოლოდ ამ სესიისთვის)" style="width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px">
 <div class="actions"><button class="secondary" id="aiPlan">AI-ით გეგმის შედგენა</button><button class="secondary" id="forgetKey">გასაღების გასუფთავება</button></div>
 <p class="hint">გასაღები ინახება მხოლოდ გვერდის გახსნის სესიაში და არ ინახება localStorage-ში. ის იგზავნება მითითებულ AI პროვაიდერთან.</p>
