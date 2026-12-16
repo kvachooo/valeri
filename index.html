@@ -123,7 +123,7 @@ $('plan').addEventListener('click',()=>{
 });
 $('run').addEventListener('click',runPlan);
 async function createAIPlan(){
- const key=$('apiKey').value.trim(),model=$('model').value.trim(),base=$('apiBase').value.trim().replace(/\/+$//,'');
+ const key=$('apiKey').value.trim(),model=$('model').value.trim(),base=$('apiBase').value.trim().replace(/\/+$/,'');
  const task=$('task').value.trim();
  if(!key||!model||!base||!task){$('aiStatus').textContent='შეავსე API URL, Model ID, API key და დავალება.';return}
  $('aiPlan').disabled=true;$('aiStatus').textContent='AI გეგმას ამზადებს...';
