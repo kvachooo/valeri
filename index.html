@@ -121,7 +121,7 @@ $('plan').addEventListener('click',()=>{
   $('run').disabled=false;$('plan').disabled=true;
  }catch(e){pending=[];$('run').disabled=true;$('planbox').textContent=e.message}
 });
-$('run').addEventListener('click',runPlan);\n
+$('run').addEventListener('click',runPlan);
 async function createAIPlan(){
  const key=$('apiKey').value.trim(),model=$('model').value.trim(),base=$('apiBase').value.trim().replace(/\\/$/,'');
  const task=$('task').value.trim();
